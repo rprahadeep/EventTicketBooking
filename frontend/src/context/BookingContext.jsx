@@ -13,7 +13,7 @@ import {
   releaseSeats,
 } from '../api/eventApi'
 import { useAuth } from '../hooks/useAuth'
-import { EMPTY_EVENT_FORM } from '../utils/constants'
+import { EMPTY_EVENT_FORM, ROLES } from '../utils/constants'
 
 export const BookingContext = createContext(null)
 
@@ -118,6 +118,11 @@ export function BookingProvider({ children }) {
   }
 
   function toggleSeatSelection(seat) {
+    if (!user || user.role !== ROLES.CUSTOMER) {
+      setError('Only customers can select seats for booking.')
+      return
+    }
+
     if (seat.status === 'booked' || seat.status === 'locked') {
       return
     }
@@ -130,6 +135,11 @@ export function BookingProvider({ children }) {
   }
 
   async function handleLockSeats() {
+    if (!user || user.role !== ROLES.CUSTOMER) {
+      setError('Only customers can lock seats.')
+      return
+    }
+
     if (!selectedEventId || selectedSeats.length === 0) {
       setError('Select at least one available seat.')
       return
@@ -153,6 +163,11 @@ export function BookingProvider({ children }) {
   }
 
   async function handleReleaseSeats() {
+    if (!user || user.role !== ROLES.CUSTOMER) {
+      setError('Only customers can release seats.')
+      return
+    }
+
     if (!selectedEventId || selectedSeats.length === 0) {
       setError('Select seats to release.')
       return
@@ -177,6 +192,11 @@ export function BookingProvider({ children }) {
   }
 
   async function handleCreateBooking() {
+    if (!user || user.role !== ROLES.CUSTOMER) {
+      setError('Only customers can create bookings.')
+      return
+    }
+
     if (!selectedEventId || selectedSeats.length === 0) {
       setError('Select seats before creating a booking.')
       return
@@ -202,6 +222,11 @@ export function BookingProvider({ children }) {
   }
 
   async function handleConfirmBooking(bookingIdToConfirm) {
+    if (!user || user.role !== ROLES.CUSTOMER) {
+      setError('Only customers can confirm bookings.')
+      return
+    }
+
     clearBookingFeedback()
     setLoading((current) => ({ ...current, booking: true }))
 
@@ -218,6 +243,11 @@ export function BookingProvider({ children }) {
   }
 
   async function handleCancelBooking(bookingIdToCancel) {
+    if (!user || user.role !== ROLES.CUSTOMER) {
+      setError('Only customers can cancel bookings from this frontend.')
+      return
+    }
+
     clearBookingFeedback()
     setLoading((current) => ({ ...current, booking: true }))
 
@@ -236,6 +266,11 @@ export function BookingProvider({ children }) {
   }
 
   async function handleCreateEvent() {
+    if (!user || user.role !== ROLES.ORGANIZER) {
+      setError('Only organizers can create events.')
+      return
+    }
+
     clearBookingFeedback()
     setLoading((current) => ({ ...current, createEvent: true }))
 

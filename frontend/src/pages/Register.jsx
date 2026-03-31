@@ -1,3 +1,5 @@
+import { REGISTERABLE_ROLES } from '../utils/constants'
+
 export function Register({ form, loading, onChange, onSubmit, onSwitch }) {
   return (
     <section className="panel auth-panel">
@@ -31,8 +33,11 @@ export function Register({ form, loading, onChange, onSubmit, onSwitch }) {
           <label>
             Role
             <select value={form.role} onChange={(event) => onChange('role', event.target.value)}>
-              <option value="customer">Customer</option>
-              <option value="organizer">Organizer</option>
+              {REGISTERABLE_ROLES.map((role) => (
+                <option key={role} value={role}>
+                  {role.charAt(0).toUpperCase() + role.slice(1)}
+                </option>
+              ))}
             </select>
           </label>
 

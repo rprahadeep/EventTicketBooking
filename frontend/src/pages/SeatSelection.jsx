@@ -1,5 +1,5 @@
 import { SeatGrid } from '../components/SeatGrid'
-import { SEAT_LEGEND } from '../utils/constants'
+import { ROLES, SEAT_LEGEND } from '../utils/constants'
 
 export function SeatSelection({
   event,
@@ -12,6 +12,8 @@ export function SeatSelection({
   onReleaseSeats,
   onCreateBooking,
 }) {
+  const canBook = user?.role === ROLES.CUSTOMER
+
   return (
     <section className="panel">
       <div className="panel-head">
@@ -37,28 +39,28 @@ export function SeatSelection({
             seats={seats}
             selectedSeats={selectedSeats}
             loading={loading.seats}
-            onToggleSeat={onToggleSeat}
+            onToggleSeat={canBook ? onToggleSeat : () => {}}
           />
 
           <div className="section">
             <h3>Selected seats</h3>
             <p>{selectedSeats.length ? selectedSeats.join(', ') : 'None selected yet.'}</p>
 
-            <div className="row">
-              <button className="button secondary" onClick={onLockSeats} disabled={!user || loading.booking}>
-                Lock seats
-              </button>
-              <button className="button secondary" onClick={onReleaseSeats} disabled={!user || loading.booking}>
-                Release seats
-              </button>
-              <button
-                className="button primary"
-                onClick={onCreateBooking}
-                disabled={!user || user.role !== 'customer' || loading.booking}
-              >
-                Create booking
-              </button>
-            </div>
+            {canBook ? (
+              <div className="row">
+                <button className="button secondary" onClick={onLockSeats} disabled={loading.booking}>
+                  Lock seats
+                </button>
+                <button className="button secondary" onClick={onReleaseSeats} disabled={loading.booking}>
+                  Release seats
+                </button>
+                <button className="button primary" onClick={onCreateBooking} disabled={loading.booking}>
+                  Create booking
+                </button>
+              </div>
+            ) : (
+              <p className="muted">Seat booking is available only for customer accounts.</p>
+            )}
           </div>
         </div>
       )}

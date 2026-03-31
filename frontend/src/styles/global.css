@@ -150,6 +150,12 @@ label {
   padding: 0.9rem;
 }
 
+.metric-card {
+  min-width: 180px;
+  display: grid;
+  gap: 0.35rem;
+}
+
 .event-card {
   width: 100%;
   text-align: left;

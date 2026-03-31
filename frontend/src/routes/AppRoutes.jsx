@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Navbar } from '../components/Navbar'
 import { ProtectedRoute } from '../components/ProtectedRoute'
 import { Sidebar } from '../components/Sidebar'
@@ -13,6 +13,7 @@ import { OrganizerDashboard } from '../pages/OrganizerDashboard'
 import { Payment } from '../pages/Payment'
 import { Register } from '../pages/Register'
 import { SeatSelection } from '../pages/SeatSelection'
+import { ROLES } from '../utils/constants'
 
 function updateField(setter, field, value) {
   setter((current) => ({ ...current, [field]: value }))
@@ -35,19 +36,55 @@ export function AppRoutes() {
   const { user, authLoading, authError, authMessage, handleLogin, handleRegister, logout } = useAuth()
   const booking = useBooking()
 
+  useEffect(() => {
+    if (!user) {
+      return
+    }
+
+    if (user.role === ROLES.ADMIN) {
+      setPage('admin')
+      return
+    }
+
+    if (user.role === ROLES.ORGANIZER && page === 'bookings') {
+      setPage('organizer')
+      return
+    }
+
+    if (user.role === ROLES.ORGANIZER && page === 'admin') {
+      setPage('organizer')
+      return
+    }
+
+    if (user.role === ROLES.CUSTOMER && (page === 'admin' || page === 'organizer')) {
+      setPage('events')
+    }
+  }, [user, page])
+
   const navItems = useMemo(() => {
-    const items = [
+    if (!user) {
+      return []
+    }
+
+    if (user.role === ROLES.ADMIN) {
+      return [{ key: 'admin', label: 'Admin Dashboard' }]
+    }
+
+    if (user.role === ROLES.ORGANIZER) {
+      return [
+        { key: 'events', label: 'Events' },
+        { key: 'details', label: 'Event Details' },
+        { key: 'seats', label: 'Seat Selection' },
+        { key: 'organizer', label: 'Organizer' },
+      ]
+    }
+
+    return [
       { key: 'events', label: 'Events' },
       { key: 'details', label: 'Event Details' },
       { key: 'seats', label: 'Seat Selection' },
       { key: 'bookings', label: 'My Bookings' },
     ]
-
-    if (user?.role === 'organizer') {
-      items.push({ key: 'organizer', label: 'Organizer' })
-    }
-
-    return items
   }, [user])
 
   async function onLoginSubmit(event) {
@@ -70,6 +107,15 @@ export function AppRoutes() {
 
   function renderAuthenticatedPage() {
     switch (page) {
+      case 'admin':
+        return (
+          <ProtectedRoute
+            allow={user?.role === ROLES.ADMIN}
+            fallback={<p className="muted">You do not have access to the admin dashboard.</p>}
+          >
+            <AdminDashboard />
+          </ProtectedRoute>
+        )
       case 'details':
         return <EventDetails event={booking.selectedEvent} onOpenSeats={() => setPage('seats')} />
       case 'seats':
@@ -99,7 +145,10 @@ export function AppRoutes() {
         )
       case 'organizer':
         return (
-          <ProtectedRoute allow={user?.role === 'organizer'} fallback={<AdminDashboard />}>
+          <ProtectedRoute
+            allow={user?.role === ROLES.ORGANIZER}
+            fallback={<p className="muted">You do not have access to organizer tools.</p>}
+          >
             <OrganizerDashboard
               eventForm={booking.eventForm}
               loading={booking.loading.createEvent}

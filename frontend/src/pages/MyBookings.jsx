@@ -1,3 +1,4 @@
+import { ROLES } from '../utils/constants'
 import { BookingCard } from '../components/BookingCard'
 import { Loader } from '../components/Loader'
 
@@ -11,6 +12,8 @@ export function MyBookings({ user, bookings, bookingId, loading, onConfirm, onCa
 
       {!user ? (
         <p className="muted">Sign in to view your bookings.</p>
+      ) : user.role !== ROLES.CUSTOMER ? (
+        <p className="muted">Only customers have a booking management view in this frontend.</p>
       ) : loading.bookings && bookings.length === 0 ? (
         <Loader label="Loading bookings..." />
       ) : bookings.length === 0 ? (
